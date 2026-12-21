@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Routine Tracker – build your routine, no email needed</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#4f5bd5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Routine">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="description" content="Track study, language and workout sessions with timers, goals, streaks and a calendar. Create an account with just a username. No email needed.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%233b6cf6'/%3E%3Ccircle cx='24' cy='25' r='13' fill='none' stroke='white' stroke-width='3'/%3E%3Cpath d='M24 17v8l5 3' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='38' cy='38' r='9' fill='%231a9d58' stroke='white' stroke-width='2'/%3E%3Cpath d='M34 38l3 3 5-6' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f1f3fa;--panel:#fff;--ink:#1b1f3b;--mute:#5d6384;--line:#e0e4f0;--soft:#f4f5fb;--a:#4f5bd5;--bad:#cc4b5c;--ok:#2f9e6a;--f-d:"Bricolage Grotesque",system-ui,sans-serif;--f-b:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1124;--panel:#171b35;--ink:#eceefc;--mute:#a3a9cf;--line:#262b4d;--soft:#1d2240;--bad:#ff8a98;--ok:#4cd08a;color-scheme:dark}}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:17px/1.55 var(--f-b);background:radial-gradient(1000px 460px at 12% -8%,color-mix(in srgb,var(--a) 18%,transparent),transparent),radial-gradient(700px 400px at 100% 8%,color-mix(in srgb,#d9502f 10%,transparent),transparent),var(--bg)}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--f-d);letter-spacing:-.025em;margin:0}
+h1{font-size:clamp(2.3rem,6vw,3.8rem);line-height:1.04;font-weight:800}
+h2{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.1;font-weight:800}
+h3{font-size:1.1rem}
+p{margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 1rem var(--f-b);cursor:pointer;border:0;border-radius:14px;padding:12px 20px;background:var(--a);color:#fff;text-decoration:none;transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px -10px var(--a)}
+.btn:focus-visible,input:focus-visible,summary:focus-visible,.burger:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.btn.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.6;cursor:wait;transform:none;box-shadow:none}
+.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 80%,transparent);border-bottom:1px solid var(--line)}
+.navin{display:flex;align-items:center;gap:22px;height:66px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 1.1rem var(--f-d)}
+.logo{width:34px;height:34px;flex:none}
+.links{display:flex;gap:22px;margin-left:12px;font-weight:600;font-size:.95rem;color:var(--mute)}
+.links a{text-decoration:none}.links a:hover{color:var(--ink)}
+.navcta{margin-left:auto;display:flex;gap:10px}
+.navcta .btn{padding:9px 16px;font-size:.92rem}
+.burger{display:none;margin-left:auto;width:44px;height:44px;border-radius:12px;background:var(--panel);border:1px solid var(--line);place-content:center;gap:5px;padding:0;cursor:pointer}
+.burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink)}
+.scrim{position:fixed;inset:0;background:rgba(10,12,30,.5);opacity:0;pointer-events:none;transition:opacity .25s;z-index:70}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(340px,88vw);z-index:80;background:var(--panel);padding:18px;display:flex;flex-direction:column;gap:6px;transform:translateX(105%);visibility:hidden;transition:transform .3s ease,visibility 0s .3s;box-shadow:-20px 0 50px -20px rgba(0,0,0,.45)}
+.drawer.open{transform:none;visibility:visible;transition:transform .3s ease}
+.dhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dhead strong{font:800 1.15rem var(--f-d)}
+.dx{width:36px;height:36px;border-radius:10px;border:0;background:var(--soft);color:var(--ink);cursor:pointer;font-size:1rem}
+.drawer a.dl{display:block;padding:12px 14px;border-radius:12px;background:var(--soft);text-decoration:none;font-weight:600}
+.drawer hr{border:0;border-top:1px solid var(--line);margin:10px 0;width:100%}
+body.noscroll{overflow:hidden}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;padding-top:56px;padding-bottom:34px}
+.hero p.lead{font-size:1.2rem;color:var(--mute);margin:18px 0 26px;max-width:34em}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--mute);font-weight:600;font-size:.92rem}
+.trust span::before{content:"✓";color:var(--ok);margin-right:6px;font-weight:800}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 30px 60px -34px rgba(40,50,140,.45)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:16px}
+.tabs button{border:0;background:transparent;color:var(--mute);font:700 .92rem var(--f-b);padding:9px;border-radius:11px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--a);color:#fff}
+label{display:block;font-size:.82rem;font-weight:700;color:var(--mute);margin:12px 0 5px}
+input{width:100%;font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.pw{position:relative}.pw input{padding-right:62px}
+.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--a);font:700 .8rem var(--f-b);cursor:pointer;padding:6px 8px}
+.msg{min-height:1.3em;margin:10px 0 8px;font-size:.88rem;color:var(--bad);font-weight:600}
+.msg.ok{color:var(--ok)}
+.or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:.82rem;margin:14px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.auth .btn.ghost{margin-bottom:8px}
+.fine{font-size:.8rem;color:var(--mute);margin-top:10px;line-height:1.45}
+.shot{padding-top:10px;padding-bottom:40px}
+.frame{border-radius:24px;border:1px solid var(--line);background:var(--panel);padding:10px;box-shadow:0 40px 80px -40px rgba(40,50,140,.5)}
+.frame img{display:block;width:100%;height:auto;border-radius:16px}
+section.s{padding-top:56px;padding-bottom:56px}
+.sh{max-width:640px;margin-bottom:28px}
+.sh p{color:var(--mute);margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feat{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.feat .i{font-size:1.6rem;display:block;margin-bottom:10px}
+.feat p{color:var(--mute);margin-top:6px;font-size:.96rem}
+.show{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.show figure{margin:0}
+.show figcaption{margin:10px 4px 0;color:var(--mute);font-size:.92rem}
+.show .frame.big{grid-column:1/-1}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--a);color:#fff;font:800 1rem var(--f-d);margin-bottom:12px}
+.step p{color:var(--mute);margin-top:6px;font-size:.96rem}
+.faq{max-width:760px}
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:"+";color:var(--a);font-size:1.3rem;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{color:var(--mute);margin-top:10px}
+.final{text-align:center;padding:64px 20px;margin:20px 0 60px;border-radius:28px;background:var(--a);color:#fff;background-image:radial-gradient(500px 220px at 85% 0%,rgba(255,255,255,.25),transparent)}
+.final p{opacity:.92;margin:12px 0 22px}
+.final .btn{background:#fff;color:var(--a)}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);font-size:.9rem}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:900px){.links,.navcta{display:none}.burger{display:grid}.hero{grid-template-columns:1fr;gap:30px;padding-top:34px}.grid,.steps{grid-template-columns:1fr}.show{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.isheet{position:fixed;inset:0;z-index:120;background:rgba(10,12,30,.55);display:grid;place-items:end center}
+.isheet[hidden]{display:none}
+.icard{position:relative;width:min(520px,100%);max-height:88vh;overflow:auto;background:var(--panel);color:var(--ink);border-radius:24px 24px 0 0;padding:24px 22px calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -20px 60px -20px rgba(0,0,0,.5)}
+.icard h3{margin:0 0 12px;font:800 1.25rem var(--f-d);padding-right:44px}
+.ix{position:absolute;right:14px;top:14px;width:38px;height:38px;padding:0;border-radius:11px;background:var(--soft);color:var(--ink);border:0;cursor:pointer;font-size:1rem}
+.isteps{margin:0 0 14px;padding-left:22px;line-height:1.6}
+.isteps li{margin-bottom:8px}
+.ikey{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;background:var(--soft)}
+.inote{color:var(--mute);font-size:.9rem;margin:8px 0 0}
+@media(min-width:640px){.isheet{place-items:center}.icard{border-radius:24px}}
+.getbox{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:32px;box-shadow:0 30px 60px -40px rgba(40,50,140,.4)}
+.getbox p{color:var(--mute);margin:10px 0 18px}
+.getsteps{display:grid;gap:10px}
+.gs{background:var(--soft);border-radius:16px;padding:14px 16px}
+.gs b{display:block}
+.gs p{margin:2px 0 0;font-size:.92rem}
+@media(max-width:900px){.getbox{grid-template-columns:1fr;padding:22px}}
+</style></head>
+<body>
+<header class="nav"><div class="wrap navin">
+  <a class="brand" href="#top"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#4f5bd5"/><circle cx="24" cy="25" r="13" fill="none" stroke="#fff" stroke-width="3"/><path d="M24 17v8l5 3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="38" r="9" fill="#1a9d58" stroke="#fff" stroke-width="2"/><path d="M34 38l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Daily Routine Tracker</a>
+  <nav class="links" aria-label="Main"><a href="#features">Features</a><a href="#styles">Styles</a><a href="#how">How it works</a><a href="#get">Get the app</a><a href="#faq">FAQ</a></nav>
+  <div class="navcta"><button class="btn ghost" type="button" data-install>📲 Get the app</button><a class="btn ghost" href="#auth" data-open="in" id="navIn">Sign in</a><a class="btn" href="#auth" data-open="up" id="navUp">Create account</a></div>
+  <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
+</div></header>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="dhead"><strong>Menu</strong><button class="dx" id="dclose" type="button" aria-label="Close menu">✕</button></div>
+  <a class="dl" href="#features">Features</a><a class="dl" href="#styles">Styles and themes</a><a class="dl" href="#how">How it works</a><a class="dl" href="#faq">FAQ</a>
+  <hr>
+  <a class="btn" href="#auth" data-open="up">Create account</a>
+  <a class="btn ghost" href="#auth" data-open="in">Sign in</a>
+  <button class="btn ghost" type="button" id="dGuest">Try as guest</button>
+  <button class="btn ghost" type="button" data-install>📲 Download the app</button>
+  <a class="btn" href="app.html" id="dOpen" hidden>Open my tracker</a>
+</aside>
+<main id="top">
+<div class="wrap hero">
+  <div>
+    <h1>Build your daily routine, one session at a time.</h1>
+    <p class="lead">Time your study, language and workout sessions, hit daily goals, grow streaks and watch your calendar fill up. Create an account with just a username. No email needed.</p>
+    <div class="cta"><a class="btn" href="#auth" data-open="up">Create free account</a><button class="btn ghost" type="button" id="heroGuest">Try it as a guest</button><button class="btn ghost" type="button" data-install>📲 Download the app</button></div>
+    <div class="trust"><span>No email</span><span>Free</span><span>Phone, tablet and laptop</span></div>
+  </div>
+  <div class="card auth" id="auth">
+    <div id="authForms">
+      <div class="tabs" role="tablist"><button type="button" role="tab" id="tabUp" aria-selected="true">Create account</button><button type="button" role="tab" id="tabIn" aria-selected="false">Sign in</button></div>
+      <form id="f" novalidate>
+        <label for="u">Username</label>
+        <input id="u" autocomplete="username" maxlength="20" placeholder="for example sakura_study" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <label for="p">Password</label>
+        <div class="pw"><input id="p" type="password" autocomplete="new-password" placeholder="At least 8 characters"><button type="button" id="eye" aria-label="Show password">Show</button></div>
+        <div id="p2row"><label for="p2">Confirm password</label><input id="p2" type="password" autocomplete="new-password" placeholder="Type it again"></div>
+        <p class="msg" id="msg" role="alert"></p>
+        <button class="btn wide" id="go" type="submit">Create my account</button>
+      </form>
+      <div class="or"><span>or</span></div>
+      <button class="btn ghost wide" id="guest" type="button">Continue as guest</button>
+      <button class="btn ghost wide" id="google" type="button">Continue with Google</button>
+      <p class="fine">No email needed. Without one we cannot reset a forgotten password, so keep it safe. You can link Google later from the app menu as a way back in.</p>
+    </div>
+    <div id="authBack" hidden>
+      <h3>Welcome back, <span id="who"></span>.</h3>
+      <p class="fine" style="margin:8px 0 16px">You are already signed in on this device.</p>
+      <a class="btn wide" href="app.html" style="margin-bottom:8px">Open my tracker</a>
+      <button class="btn ghost wide" id="out" type="button">Not you? Sign out</button>
+    </div>
+  </div>
+</div>
+<div class="wrap shot"><div class="frame"><img src="assets/app.jpg" alt="The Daily Routine Tracker showing a timer, calendar, goals and weekly summary" width="1100" height="980" loading="lazy"></div></div>
+
+<section class="s wrap" id="features">
+  <div class="sh"><h2>Everything you need to stay consistent</h2><p>Simple enough for a quick log, powerful enough to keep you coming back every day.</p></div>
+  <div class="grid">
+    <div class="feat"><span class="i">⏱️</span><h3>A timer that feels alive</h3><p>Flip clock, neon, retro LCD or ring. A glowing goal bar fills as you work, with break reminders and a chime.</p></div>
+    <div class="feat"><span class="i">🎯</span><h3>Goals and streaks</h3><p>Set a daily goal and a weekly target for each activity. Rest days keep your streak safe.</p></div>
+    <div class="feat"><span class="i">📅</span><h3>A calendar you will love</h3><p>See every activity with a check, a cross or a rest day. Pick from five calendar styles.</p></div>
+    <div class="feat"><span class="i">📊</span><h3>Weekly summary and insights</h3><p>Compare this week with last week, see your best streak and export everything to a spreadsheet.</p></div>
+    <div class="feat"><span class="i">🎨</span><h3>Make it yours</h3><p>Fifteen themes, seasonal backgrounds like snow, rain and a flying Santa, and goal bars with an energy beam, a giant fist or a pet race.</p></div>
+    <div class="feat"><span class="i">☁️</span><h3>On every device</h3><p>Your sessions sync to your account, so your phone and laptop always match. It is free to use.</p></div>
+  </div>
+</section>
+
+<section class="s wrap" id="styles">
+  <div class="sh"><h2>Pick the look that motivates you</h2><p>Every part of the tracker can be styled, from the theme to the way your goal bar celebrates.</p></div>
+  <div class="show">
+    <figure><div class="frame"><img src="assets/themes.jpg" alt="Ten color themes including Catppuccin, Dracula, Nord and Tokyo Night" width="1076" height="1832" loading="lazy"></div><figcaption>Ten popular themes, plus light, dark, Sakura and Forest.</figcaption></figure>
+    <figure><div class="frame"><img src="assets/bars.jpg" alt="Three goal bar styles: energy beam, giant fist and pet race" width="948" height="1360" loading="lazy"></div><figcaption>Goal bars that charge, punch through a wall or race to the finish.</figcaption></figure>
+    <figure class="frame big" style="padding:10px"><img src="assets/effects.jpg" alt="Background effects: snow, rain, Halloween, spring, summer and autumn" width="1116" height="1224" loading="lazy" style="border-radius:16px"><figcaption>Seasonal background effects that also decorate your calendar.</figcaption></figure>
+  </div>
+</section>
+
+<section class="s wrap" id="get">
+  <div class="getbox">
+    <div><h2>Take it with you</h2><p>Install Daily Routine Tracker on your phone in a few seconds. No app store, no email, and it keeps working offline.</p><button class="btn" type="button" data-install>📲 Download the app</button></div>
+    <div class="getsteps">
+      <div class="gs"><b>Android</b><p>Tap Download, then Install.</p></div>
+      <div class="gs"><b>iPhone and iPad</b><p>Open in Safari, tap Share, then Add to Home Screen.</p></div>
+      <div class="gs"><b>Computer</b><p>Click the install icon in the address bar.</p></div>
+    </div>
+  </div>
+</section>
+<section class="s wrap" id="how">
+  <div class="sh"><h2>Start in under a minute</h2></div>
+  <div class="steps">
+    <div class="step"><h3>Pick a username</h3><p>Create an account with a username and password, or jump in as a guest. We never ask for an email.</p></div>
+    <div class="step"><h3>Add your activities</h3><p>Add things like Information Technology, Japanese or Workout, then set a goal for each.</p></div>
+    <div class="step"><h3>Log and grow</h3><p>Start the timer or quick log your time, and watch your streak, calendar and weekly summary grow.</p></div>
+  </div>
+</section>
+
+<section class="s wrap faq" id="faq">
+  <div class="sh"><h2>Questions</h2></div>
+  <details><summary>Do I really not need an email?</summary><p>Right. Pick a username and a password, or continue as a guest. We never ask for your email address.</p></details>
+  <details><summary>What if I forget my password?</summary><p>Because there is no email, we cannot send a reset link. Keep your password somewhere safe. A good tip: after you sign up, open the menu in the app and link your Google account, so you always have another way back in.</p></details>
+  <details><summary>What is guest mode?</summary><p>An instant start with no sign-up. Your data is saved to a guest account on this browser. Open the menu and save it as a username account when you want to use it on other devices.</p></details>
+  <details><summary>Is it free?</summary><p>Yes, it is free to use.</p></details>
+  <details><summary>Who can see my sessions?</summary><p>Only you. Your data is stored under your own account, and the rules on the database block everyone else from reading it.</p></details>
+  <details><summary>Which devices does it work on?</summary><p>Any modern browser on a phone, tablet or computer. Sign in with the same account to see the same data everywhere.</p></details>
+</section>
+
+<div class="wrap"><div class="final"><h2>Ready to make today count?</h2><p>Create your account in seconds. No email required.</p><a class="btn" href="#auth" data-open="up">Create free account</a></div></div>
+</main>
+<footer><div class="wrap"><span>Daily Routine Tracker</span><a href="#top">Back to top</a></div></footer>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,onAuthStateChanged,signOut,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInAnonymously,signInWithPopup,signInWithRedirect,GoogleAuthProvider,updateProfile} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+const firebaseConfig={
+  apiKey:"AIzaSyDtYZ4tE-WMj1f0gYcWEBKANgdOjTHC-dU",
+  authDomain:"daily-routine-tracker-9a00c.firebaseapp.com",
+  projectId:"daily-routine-tracker-9a00c",
+  storageBucket:"daily-routine-tracker-9a00c.firebasestorage.app",
+  messagingSenderId:"693502618354",
+  appId:"1:693502618354:web:6409c21ee90e881081be6b"
+};
+const $=id=>document.getElementById(id),DOM="@users.dailyroutine.local",auth=getAuth(initializeApp(firebaseConfig));
+let mode="up";
+const say=(t,ok)=>{const e=$("msg");e.textContent=t||"";e.className="msg"+(ok?" ok":"")};
+const busy=b=>["go","guest","google"].forEach(i=>$(i).disabled=b);
+const ERR={"auth/email-already-in-use":"That username is already taken. Try another one.","auth/weak-password":"That password is too weak. Use at least 8 characters.","auth/invalid-credential":"Username or password is incorrect.","auth/user-not-found":"Username or password is incorrect.","auth/wrong-password":"Username or password is incorrect.","auth/too-many-requests":"Too many attempts. Please wait a minute and try again.","auth/network-request-failed":"No internet connection. Please try again.","auth/operation-not-allowed":"This sign-in method is not turned on yet. The site owner needs to enable it in Firebase.","auth/popup-closed-by-user":"","auth/cancelled-popup-request":""};
+const errText=e=>{const c=(e&&e.code)||"";return c in ERR?ERR[c]:"Something went wrong ("+(c||"unknown")+"). Please try again."};
+function setMode(m){
+  mode=m;$("tabUp").setAttribute("aria-selected",m==="up");$("tabIn").setAttribute("aria-selected",m==="in");
+  $("p2row").hidden=m!=="up";$("go").textContent=m==="up"?"Create my account":"Sign in";
+  $("p").autocomplete=m==="up"?"new-password":"current-password";$("p").placeholder=m==="up"?"At least 8 characters":"Your password";say("");
+}
+$("tabUp").onclick=()=>setMode("up");$("tabIn").onclick=()=>setMode("in");
+document.querySelectorAll("[data-open]").forEach(a=>a.addEventListener("click",()=>{setMode(a.dataset.open);closeDrawer();setTimeout(()=>$("u").focus({preventScroll:true}),500)}));
+$("eye").onclick=()=>{const s=$("p").type==="password";$("p").type=$("p2").type=s?"text":"password";$("eye").textContent=s?"Hide":"Show"};
+$("f").addEventListener("submit",async ev=>{
+  ev.preventDefault();say("");
+  const u=$("u").value.trim().toLowerCase(),p=$("p").value;
+  if(!/^[a-z0-9_]{3,20}$/.test(u)){say("Username must be 3 to 20 characters: letters, numbers or underscore.");return}
+  if(!p){say("Please enter your password.");return}
+  if(mode==="up"){
+    if(p.length<8){say("Password must be at least 8 characters.");return}
+    if(p!==$("p2").value){say("The two passwords do not match.");return}
+  }
+  busy(true);
+  try{
+    if(mode==="up"){const c=await createUserWithEmailAndPassword(auth,u+DOM,p);await updateProfile(c.user,{displayName:u})}
+    else await signInWithEmailAndPassword(auth,u+DOM,p);
+    say("Success! Opening your tracker...",true);location.href="app.html";
+  }catch(e){say(errText(e));busy(false)}
+});
+async function guest(){busy(true);say("");try{await signInAnonymously(auth);location.href="app.html"}catch(e){say(errText(e));busy(false);$("auth").scrollIntoView({block:"center"})}}
+$("guest").onclick=guest;$("heroGuest").onclick=guest;$("dGuest").onclick=()=>{closeDrawer();guest()};
+$("google").onclick=async()=>{
+  busy(true);say("");const p=new GoogleAuthProvider();
+  try{await signInWithPopup(auth,p);location.href="app.html"}
+  catch(e){
+    if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"){signInWithRedirect(auth,p);return}
+    say(errText(e));busy(false);
+  }
+};
+$("out").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,u=>{
+  $("authForms").hidden=!!u;$("authBack").hidden=!u;$("dOpen").hidden=!u;
+  if(u){const n=u.displayName||(u.isAnonymous?"guest":(u.email||"friend").split("@")[0]);$("who").textContent=n;$("navUp").textContent="Open app";$("navUp").href="app.html";$("navUp").removeAttribute("data-open");$("navIn").hidden=true}
+});
+function closeDrawer(){$("drawer").classList.remove("open");$("scrim").classList.remove("open");$("burger").setAttribute("aria-expanded","false");document.body.classList.remove("noscroll")}
+function openDrawer(){$("drawer").classList.add("open");$("scrim").classList.add("open");$("burger").setAttribute("aria-expanded","true");document.body.classList.add("noscroll");$("dclose").focus()}
+$("burger").onclick=openDrawer;$("dclose").onclick=closeDrawer;$("scrim").onclick=closeDrawer;
+document.querySelectorAll(".drawer a.dl").forEach(a=>a.addEventListener("click",closeDrawer));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer()});
+setMode("up");
+</script>
+<div class="isheet" id="isheet" hidden role="dialog" aria-modal="true" aria-labelledby="isT"><div class="icard"><button class="ix" id="isX" type="button" aria-label="Close">✕</button><h3 id="isT">Install the app</h3><div id="isBody"></div></div></div>
+<script>
+(function(){
+  var dp=null;
+  function g(id){return document.getElementById(id)}
+  function standalone(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true}
+  function ios(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
+  function android(){return /android/i.test(navigator.userAgent)}
+  function inApp(){return /FBAN|FBAV|Instagram|Messenger|TikTok|Snapchat|Line\//i.test(navigator.userAgent)}
+  var btns=document.querySelectorAll("[data-install]");
+  function sync(){var s=standalone();Array.prototype.forEach.call(btns,function(b){b.hidden=s})}
+  function steps(){
+    var h="";
+    if(inApp())h+='<p class="inote">You opened this page inside another app. Open it in <b>Chrome</b> or <b>Safari</b> first, then install.</p>';
+    if(ios())h+='<ol class="isteps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button <span class="ikey">⬆︎</span> at the bottom of the screen.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. The app icon appears on your home screen.</li></ol>';
+    else if(android())h+='<ol class="isteps"><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu at the top right.</li><li>Tap <b>Install app</b> (or <b>Add to Home screen</b>).</li><li>Tap <b>Install</b>. The app icon appears on your home screen.</li></ol>';
+    else h+='<ol class="isteps"><li>Open this page in <b>Chrome</b> or <b>Edge</b>.</li><li>Click the <b>install icon</b> at the right end of the address bar, or open the browser menu.</li><li>Choose <b>Install Daily Routine Tracker</b>.</li></ol>';
+    return h+'<p class="inote">It opens full screen like a normal app, works offline, and keeps your data in your account.</p>';
+  }
+  function openSheet(){g("isBody").innerHTML=steps();g("isheet").hidden=false;document.body.classList.add("noscroll");g("isX").focus()}
+  function closeSheet(){g("isheet").hidden=true;document.body.classList.remove("noscroll")}
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e});
+  window.addEventListener("appinstalled",function(){dp=null;sync();closeSheet()});
+  Array.prototype.forEach.call(btns,function(b){b.addEventListener("click",function(){
+    var d=document.getElementById("drawer");if(d&&d.classList.contains("open")){d.classList.remove("open");var s=document.getElementById("scrim");if(s)s.classList.remove("open");document.body.classList.remove("noscroll")}
+    if(dp){dp.prompt();dp.userChoice.then(function(){dp=null},function(){});return}
+    openSheet();
+  })});
+  g("isX").addEventListener("click",closeSheet);
+  g("isheet").addEventListener("click",function(e){if(e.target===g("isheet"))closeSheet()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!g("isheet").hidden)closeSheet()});
+  sync();
+  if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});
+})();
+</script>
+</body></html>
